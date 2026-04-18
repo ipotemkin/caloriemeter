@@ -1,0 +1,1 @@
+"""Caloriemeter food analysis application."""

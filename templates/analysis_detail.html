@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ page.analysis.dish_name }} — Caloriemeter{% endblock %}
+{% block content %}
+<p><a href="/history">← История</a></p>
+<h1>{{ page.analysis.dish_name }}</h1>
+<p class="muted">
+  Уверенность: {{ "%.0f"|format(page.analysis.confidence * 100) }}%
+  {% if page.analysis.weight_source.value == 'user' %}
+  · Вес порции: <strong>{{ "%.0f"|format(page.analysis.final_weight_g) }}
+  </strong> г (как вы указали)
+  {% else %}
+  · Вес порции (оценка по фото):
+  <strong>{{ "%.0f"|format(page.analysis.final_weight_g) }}</strong> г
+  {% endif %}
+</p>
+{% if page.analysis.user_comments %}
+<div class="card">
+  <h2>Комментарии</h2>
+  <p class="preserve-ws">{{ page.analysis.user_comments }}</p>
+</div>
+{% endif %}
+<div class="card grid-two">
+  <div>
+    <h2>Калории</h2>
+    <p class="stat">
+      Всего:
+      <strong>{{ "%.0f"|format(page.analysis.estimated_total_calories) }}
+      </strong> ккал
+    </p>
+    <p class="stat">
+      На 100 г:
+      <strong>{{ "%.1f"|format(page.analysis.calories_per_100g) }}</strong>
+      ккал
+    </p>
+  </div>
+  <div>
+    <h2>Цены (Москва, ориентир)</h2>
+    <p class="stat">
+      Готовое блюдо:
+      <strong>
+        {{ "%.0f"|format(page.analysis.estimated_ready_meal_price_rub) }}
+      </strong> ₽
+    </p>
+    <p class="stat">
+      Дома:
+      <strong>
+        {{ "%.0f"|format(page.analysis.estimated_home_cooking_cost_rub) }}
+      </strong> ₽
+    </p>
+  </div>
+</div>
+<h2>Ингредиенты</h2>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Ингредиент</th>
+        <th>г</th>
+        <th>ккал/100г</th>
+        <th>ккал</th>
+        <th>Дом, ₽</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ing in page.analysis.ingredients %}
+      <tr>
+        <td>{{ ing.name }}</td>
+        <td>{{ "%.1f"|format(ing.weight_g) }}</td>
+        <td>{{ "%.0f"|format(ing.kcal_per_100g) }}</td>
+        <td>{{ "%.0f"|format(ing.estimated_calories) }}</td>
+        <td>{{ "%.0f"|format(ing.home_cost_rub) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2>Предположения</h2>
+  {% if page.analysis.assumptions %}
+  <ul>
+    {% for a in page.analysis.assumptions %}
+    <li>{{ a }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted small">
+    Здесь обычно перечисляют допущения модели (невидимые ингредиенты,
+    оценка порции, источники цен). Для этого анализа список не пришёл
+    из ответов AI — см. сводку и таблицу выше.
+  </p>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Предупреждения</h2>
+  {% if page.analysis.warnings %}
+  <ul>
+    {% for w in page.analysis.warnings %}
+    <li>{{ w }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted small">
+    Здесь отображаются низкая уверенность, спорный состав или слабые
+    данные поиска. В этом прогоне модель явных предупреждений не добавила.
+  </p>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Источники</h2>
+  <ul class="sources">
+    {% for s in page.analysis.search_sources %}
+    <li>
+      <span class="badge">{{ s.kind }}</span>
+      {% if s.url %}
+      <a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.title }}</a>
+      {% else %}
+      {{ s.title }}
+      {% endif %}
+      <div class="muted small">{{ s.query }}</div>
+    </li>
+    {% else %}
+    <li class="muted">—</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

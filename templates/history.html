@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}История — Caloriemeter{% endblock %}
+{% block content %}
+<h1>История анализов</h1>
+{% if not items %}
+<p class="muted">Пока нет сохранённых анализов.</p>
+{% else %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Блюдо</th>
+        <th>ккал</th>
+        <th>Готовое, ₽</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td>{{ it.created_at }}</td>
+        <td>{{ it.dish_name }}</td>
+        <td>{{ "%.0f"|format(it.estimated_total_calories) }}</td>
+        <td>{{ "%.0f"|format(it.estimated_ready_meal_price_rub) }}</td>
+        <td><a href="/analysis/{{ it.analysis_id }}">Подробнее</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

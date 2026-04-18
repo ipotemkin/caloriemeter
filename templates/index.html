@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Анализ блюда — Caloriemeter{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Анализ блюда по фото</h1>
+  <p class="lead">
+    Загрузите фото блюда. Мы определим состав, калории и ориентировочные
+    цены в Москве (готовое блюдо и домашняя готовка).
+  </p>
+</section>
+<section class="card upload-card">
+  <form id="analyze-form" class="stack">
+    <label class="file-label">
+      <span>Фото блюда</span>
+      <input id="image-input" type="file" name="image" accept="image/*"
+        required>
+    </label>
+    <div id="preview-wrap" class="preview-wrap hidden">
+      <img id="preview-img" alt="Предпросмотр">
+    </div>
+    <label>
+      Вес блюда (г), необязательно
+      <input id="user-weight" type="number" name="user_weight_grams"
+        min="1" step="1" placeholder="например 320">
+    </label>
+    <label>
+      Комментарии к блюду, необязательно
+      <textarea id="user-comments" name="user_comments" rows="3"
+        maxlength="2000"
+        placeholder="Например: без сахара; безлактозное молоко; порция маленькая"></textarea>
+    </label>
+    <button type="submit" id="submit-btn" class="btn primary">
+      Анализировать
+    </button>
+  </form>
+  <div id="spinner" class="spinner hidden" aria-live="polite">
+    <div class="spinner-dot"></div>
+    <p>Анализируем… это может занять до минуты.</p>
+  </div>
+</section>
+<section id="error-box" class="alert error hidden"></section>
+<section id="result-section" class="hidden">
+  <h2>Результат</h2>
+  <div id="result-summary" class="card grid-two"></div>
+  <h3>Ингредиенты</h3>
+  <div class="table-wrap">
+    <table class="data-table" id="ingredients-table">
+      <thead>
+        <tr>
+          <th>Ингредиент</th>
+          <th>Масса, г</th>
+          <th>ккал/100г</th>
+          <th>ккал</th>
+          <th>Дом, ₽</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Предположения</h3>
+    <ul id="assumptions-list"></ul>
+  </div>
+  <div class="card">
+    <h3>Предупреждения</h3>
+    <ul id="warnings-list"></ul>
+  </div>
+  <div class="card">
+    <h3>Источники поиска</h3>
+    <ul id="sources-list" class="sources"></ul>
+  </div>
+  <p id="detail-link-wrap" class="muted hidden">
+    <a id="detail-link" href="#">Открыть сохранённый анализ</a>
+  </p>
+</section>
+{% endblock %}
